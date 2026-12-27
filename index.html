@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>NEXORA study companion</title>
+<meta name="claude:search" content="NEXORA is a smart study companion with a planner, study plan, stress monitor, study timer, revision helper and success tracker. It has a dark purple dashboard and saves progress in the visitor’s own browser.">
+<style>
+:root{color-scheme:dark;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0);--bg:#0b0d1f;--card:#1a1d35;--line:#2c3052;--soft:#9ea3c4;--lav:#c9a6ff;--btn:#8b5cf6}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:env(safe-area-inset-top,0)}
+body{margin:0;background:var(--bg);color:#f2f1ff;font:15px/1.5 'Segoe UI',system-ui,sans-serif}
+[hidden]{display:none!important}
+#welcome{min-height:100vh;display:grid;place-content:center;justify-items:center;gap:12px;padding:20px;text-align:center;background:linear-gradient(135deg,#150b33,#27125a,#120a2c)}
+h1,h2{color:var(--lav)}
+h2{font-size:1.15rem;margin:32px 0 12px}
+input,select,button{font:inherit;color:#fff;border-radius:7px;border:1px solid var(--line);background:#10122a;padding:9px 12px;max-width:100%}
+button{background:var(--btn);border:0;font-weight:600;cursor:pointer}
+:focus-visible{outline:3px solid var(--lav)}
+nav{position:fixed;top:0;bottom:0;left:0;width:200px;background:#121429;padding:calc(20px + env(safe-area-inset-top,0px)) 16px 16px;overflow:auto}
+nav b{color:var(--lav);font-size:1.3rem}
+nav a{display:block;color:#d5d6ee;text-decoration:none;padding:10px 4px}
+main{margin-left:200px;padding:20px 28px 60px}
+#avatar{width:40px;height:40px;border-radius:50%;background:var(--btn);display:grid;place-items:center;font-weight:700}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;margin-top:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px}
+.card small,.soft{color:var(--soft)}
+.card strong{display:block;font-size:1.8rem;color:var(--lav)}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+#tf input{flex:1;min-width:0}
+li{display:flex;gap:10px;align-items:center;background:var(--card);border-radius:7px;padding:10px 12px;margin-top:8px;overflow-wrap:anywhere}
+li span{flex:1}
+ul{list-style:none;padding:0}
+li button{background:none;color:var(--soft);padding:0 8px}
+.timer{max-width:380px;text-align:center}
+#time{font-size:2.6rem;font-weight:800;color:var(--lav)}
+.timer .row{justify-content:center;margin-top:12px}
+.timer input{width:80px;text-align:center}
+@media(max-width:700px){nav{position:static;width:auto;display:flex;flex-wrap:wrap;gap:0 14px}nav b{width:100%}main{margin:0;padding:16px 16px 50px}}
+</style>
+</head>
+<body>
+<form id="welcome">
+<h1>Welcome to NEXORA ✨</h1>
+<div class="soft">Your smart study companion</div>
+<input id="name" required maxlength="30" aria-label="Your name" placeholder="Enter your name">
+<button>Enter NEXORA</button>
+</form>
+<div id="app" hidden>
+<nav><b>NEXORA</b><a href="#dashboard">Dashboard</a><a href="#planner">My Planner</a><a href="#plan">Smart Study Plan</a><a href="#stress">Stress Monitor</a><a href="#timer">Study Timer</a><a href="#revision">Smart Revision</a><a href="#success">My Success</a></nav>
+<main>
+<div id="dashboard"><h1 id="hello" style="color:#fff;font-size:1.5rem"></h1><div id="avatar"></div>
+<div class="stats">
+<div class="card"><small>Tasks Completed</small><strong id="done">0</strong><small>Keep moving forward</small></div>
+<div class="card"><small>Pending Tasks</small><strong id="pend">0</strong><small>One task at a time</small></div>
+<div class="card"><small>Study Progress</small><strong id="pct">0%</strong><small>Your progress matters</small></div>
+</div></div>
+<h2 id="planner">My Planner</h2>
+<form id="tf" class="row"><input id="task" required aria-label="Study task" placeholder="Enter your study task"><button>+ Add Task</button></form>
+<ul id="list"></ul>
+<h2 id="plan">Smart Study Plan</h2>
+<div class="card"><p id="planText">Add your tasks, then generate your plan.</p><button id="planBtn">Generate My Plan</button></div>
+<h2 id="stress">Stress Monitor</h2>
+<div class="card"><label for="mood" class="soft">How are you feeling today?</label><br><select id="mood"><option>Relaxed</option><option selected>Normal</option><option>Stressed</option><option>Very stressed</option></select><p id="tip"></p></div>
+<h2 id="timer">Study Timer ◷</h2>
+<div class="card timer"><div id="time">00:25:00</div>
+<div class="row"><input id="h" type="number" min="0" max="23" value="0" aria-label="Hours"><input id="m" type="number" min="0" max="59" value="25" aria-label="Minutes"><input id="s" type="number" min="0" max="59" value="0" aria-label="Seconds"></div>
+<div class="row"><button id="start">Start</button><button id="pause">Pause</button><button id="reset">Reset</button></div>
+<p id="alert" aria-live="polite"></p></div>
+<h2 id="revision">Smart Revision</h2>
+<div class="card"><b>Your Revision Space</b><p id="revText">Complete a task, then generate your revision.</p><button id="revBtn">Generate Revision</button></div>
+<h2 id="success">My Success</h2>
+<div class="card"><p id="win"></p></div>
+</main>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem('nx_'+k))??d}catch{return d}};
+const save=(k,v)=>{try{localStorage.setItem('nx_'+k,JSON.stringify(v))}catch{}};
+let user=load('name',''),tasks=load('tasks',[]);
+function enter(){$('welcome').hidden=true;$('app').hidden=false;$('hello').textContent='Welcome, '+user+'! ✨';$('avatar').textContent=user[0].toUpperCase()}
+$('welcome').onsubmit=e=>{e.preventDefault();const v=$('name').value.trim();if(!v)return;user=v;save('name',v);enter()};
+function draw(){
+ const d=tasks.filter(t=>t.d).length;
+ $('done').textContent=d;$('pend').textContent=tasks.length-d;
+ $('pct').textContent=(tasks.length?Math.round(d/tasks.length*100):0)+'%';
+ $('win').textContent=d?`Amazing! You completed ${d} task(s).`:'Complete your first task to celebrate here.';
+ $('list').replaceChildren(...tasks.map((t,i)=>{
+  const li=document.createElement('li'),c=document.createElement('input'),s=document.createElement('span'),x=document.createElement('button');
+  c.type='checkbox';c.checked=t.d;c.setAttribute('aria-label','Completed: '+t.t);s.textContent=t.t;x.textContent='✕';x.setAttribute('aria-label','Delete '+t.t);
+  c.onchange=()=>{t.d=c.checked;update()};x.onclick=()=>{tasks.splice(i,1);update()};
+  li.append(c,s,x);return li}));
+}
+function update(){save('tasks',tasks);$('planText').textContent='Add your tasks, then generate your plan.';$('revText').textContent='Complete a task, then generate your revision.';draw()}
+$('tf').onsubmit=e=>{e.preventDefault();const v=$('task').value.trim();if(!v)return;tasks.push({t:v,d:false});$('task').value='';update()};
+$('planBtn').onclick=()=>{const p=tasks.filter(t=>!t.d);$('planText').textContent=p.length?`Your next priority is ${p[0].t}. You have ${p.length} pending task(s). Focus on one task at a time.`:tasks.length?'All tasks are done. Great job!':'Add a study task first.'};
+$('revBtn').onclick=()=>{const d=tasks.filter(t=>t.d).map(t=>t.t);$('revText').textContent=d.length?`Start revising: ${d[0]}.`+(d.length>1?` Then review: ${d.slice(1).join(', ')}.`:''):'Complete a task first, then revise it here.'};
+const tips={'Relaxed':'Great mood. A good time for a hard chapter.','Normal':'Stay consistent and keep moving forward.','Stressed':'Take a short break, then start with one small task.','Very stressed':'Pause and rest. Talk to someone you trust if it keeps feeling heavy.'};
+const mood=()=>{$('tip').textContent=tips[$('mood').value];save('mood',$('mood').value)};
+$('mood').value=load('mood','Normal');$('mood').onchange=mood;mood();
+let left=1500,end=0,tick=0;
+const show=()=>$('time').textContent=[left/3600,left%3600/60,left%60].map(n=>String(Math.floor(n)).padStart(2,'0')).join(':');
+const set=()=>+$('h').value*3600+ +$('m').value*60+ +$('s').value;
+const halt=()=>{clearInterval(tick);tick=0};
+$('start').onclick=()=>{if(tick||left<=0&&!(left=set()))return;$('alert').textContent='';end=Date.now()+left*1000;
+ tick=setInterval(()=>{left=Math.max(0,Math.round((end-Date.now())/1000));show();if(!left){halt();$('alert').textContent='Time is up. Well done!'}},250)};
+$('pause').onclick=halt;
+const reset=()=>{halt();left=Math.max(0,Math.floor(set()));$('alert').textContent='';show()};
+$('reset').onclick=reset;['h','m','s'].forEach(i=>$(i).oninput=reset);
+draw();if(user)enter();
+</script>
+</body>
+</html>
